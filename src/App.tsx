@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { data, IItem } from './data';
 import './styles.css';
+import { ThemeProvider } from './Context';
+import { useTheme } from './Context';
 
 type Theme = 'light' | 'dark';
 
@@ -15,26 +17,25 @@ export function App() {
     return (
         <div className={className}>
             <button onClick={changeTheme}>Toggle theme</button>
-            <List theme={currentTheme} data={data} />
+            <ThemeProvider theme={currentTheme}>
+                <List data={data} />
+            </ThemeProvider>
         </div>
     );
 }
 
-function List(props: { theme: Theme; data: IItem[] }) {
+function List({ data }: { data: IItem[] }) {
     return (
         <div>
             {data.map((item) => (
-                <ListItem
-                    theme={props.theme}
-                    caption={item.name}
-                    key={item.id}
-                />
+                <ListItem caption={item.name} key={item.id} />
             ))}
         </div>
     );
 }
 
-function ListItem(props: { theme: Theme; caption: string }) {
-    const className = `listItem listItem_${props.theme}`;
-    return <div className={className}>{props.caption}</div>;
+function ListItem({ caption }: { caption: string }) {
+    const theme = useTheme();
+    const className = `listItem listItem_${theme}`;
+    return <div className={className}>{caption}</div>;
 }
